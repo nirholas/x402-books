@@ -1,7 +1,7 @@
 {
   "name": "x402-books",
   "version": "0.1.0",
-  "description": "Agents buy clean, chaptered full-text public-domain books — OpenLibrary search, Gutenberg delivery, in-response",
+  "description": "Agents search books and buy chaptered public-domain full text (OpenLibrary search, Project Gutenberg text) over x402, paid in USDC on Base or Solana.",
   "license": "Apache-2.0",
   "author": "nirholas <nichxbt@gmail.com>",
   "type": "module",
@@ -31,7 +31,10 @@
     "full-text",
     "books",
     "ebooks",
-    "corpus"
+    "corpus",
+    "typescript",
+    "express",
+    "paywall"
   ],
   "scripts": {
     "dev": "tsx src/server.ts",

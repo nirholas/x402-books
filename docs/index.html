@@ -3,8 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>x402-books — pay-per-book public-domain full text for AI agents</title>
-<meta name="description" content="Agents buy clean, chaptered full-text public-domain books — OpenLibrary search, Gutenberg delivery, in-response Paid per request in USDC on Base or Solana via x402.">
+<title>x402-books: pay-per-book public-domain full text for AI agents</title>
+<meta name="description" content="x402-books is a TypeScript Express service where AI agents search OpenLibrary for $0.001 and buy the complete, chaptered Project Gutenberg text of a public-domain book for $0.01, paid with x402 in USDC on Base or Solana.">
+<link rel="canonical" href="https://nirholas.github.io/x402-books/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="x402-books">
+<meta property="og:title" content="x402-books: pay-per-book public-domain full text for AI agents">
+<meta property="og:description" content="x402-books is a TypeScript Express service where AI agents search OpenLibrary for $0.001 and buy the complete, chaptered Project Gutenberg text of a public-domain book for $0.01, paid with x402 in USDC on Base or Solana.">
+<meta property="og:url" content="https://nirholas.github.io/x402-books/">
+<meta property="og:image" content="https://nirholas.github.io/x402-books/og.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="x402-books: pay-per-book public-domain full text for AI agents">
+<meta name="twitter:description" content="x402-books is a TypeScript Express service where AI agents search OpenLibrary for $0.001 and buy the complete, chaptered Project Gutenberg text of a public-domain book for $0.01, paid with x402 in USDC on Base or Solana.">
+<meta name="twitter:image" content="https://nirholas.github.io/x402-books/og.svg">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "x402-books",
+  "description": "x402-books is a TypeScript Express service where AI agents search OpenLibrary for $0.001 and buy the complete, chaptered Project Gutenberg text of a public-domain book for $0.01, paid with x402 in USDC on Base or Solana.",
+  "url": "https://nirholas.github.io/x402-books/",
+  "codeRepository": "https://github.com/nirholas/x402-books",
+  "programmingLanguage": "TypeScript",
+  "runtimePlatform": "Node.js",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "author": {
+    "@type": "Person",
+    "name": "nirholas",
+    "url": "https://github.com/nirholas"
+  }
+}</script>
 <style>
   :root {
     --accent: #0052ff;
@@ -61,7 +89,7 @@
   <header>
     <span class="badge">x402 · USDC on Base or Solana</span>
     <h1>x402-books</h1>
-    <p class="tagline">An agent pays $0.001 to find a book and $0.01 to buy its complete public-domain text — Project Gutenberg boilerplate stripped, split into chapters, delivered as markdown JSON in the same response. No key, no account, nothing to download afterwards.</p>
+    <p class="tagline">An agent pays $0.001 to find a book and $0.01 to buy its complete public-domain text - Project Gutenberg boilerplate stripped, split into chapters, delivered as markdown JSON in the same response. No key, no account, nothing to download afterwards.</p>
     <div class="cta">
       <a class="btn btn-primary" href="https://github.com/nirholas/x402-books">GitHub</a>
       <a class="btn btn-ghost" href="tutorial.md">Tutorial</a>
@@ -79,9 +107,9 @@ npm run dev</code></pre>
     <table>
       <tr><th>Route</th><th>Price</th><th>Returns</th></tr>
       <tr><td><code>GET /search</code></td><td class="price">$0.001</td>
-        <td>Editions with authors, first publication year, subjects, cover, OpenLibrary ebook access level — and, where the complete text is buyable here, a ready-to-call `readPath`</td></tr>
+        <td>Editions with authors, first publication year, subjects, cover, OpenLibrary ebook access level - and, where the complete text is buyable here, a ready-to-call `readPath`</td></tr>
       <tr><td><code>GET /read/:gutenbergId</code></td><td class="price">$0.01</td>
-        <td>The entire book: metadata, front matter, and one entry per chapter with its markdown body and word count — licence boilerplate already stripped</td></tr>
+        <td>The entire book: metadata, front matter, and one entry per chapter with its markdown body and word count - licence boilerplate already stripped</td></tr>
       <tr><td><code>GET /</code>, <code>GET /health</code>, <code>GET /.well-known/x402</code></td>
         <td class="price">free</td><td>Service info, liveness, discovery manifest</td></tr>
     </table>
@@ -158,9 +186,9 @@ const artifact = await res.json(); // purchased artifact, in-response</code></pr
     <ul class="links">
       <li><a href="https://github.com/nirholas/x402-books">Source on GitHub</a></li>
       <li><a href="tutorial.md">Full tutorial</a> · <a href="api.md">API reference</a> · <a href="agents.md">For AI agents</a></li>
-      <li><a href="https://github.com/nirholas/x402-books/blob/main/skill.md">skill.md</a> — the agent-facing skill file</li>
-      <li><a href="https://github.com/nirholas/x402-books/blob/main/public/.well-known/x402">/.well-known/x402</a> — discovery manifest (also served live by the app)</li>
-      <li><a href="https://github.com/nirholas/x402-books/blob/main/openapi.json">openapi.json</a> — OpenAPI 3.1</li>
+      <li><a href="https://github.com/nirholas/x402-books/blob/main/skill.md">skill.md</a> - the agent-facing skill file</li>
+      <li><a href="https://github.com/nirholas/x402-books/blob/main/public/.well-known/x402">/.well-known/x402</a> - discovery manifest (also served live by the app)</li>
+      <li><a href="https://github.com/nirholas/x402-books/blob/main/openapi.json">openapi.json</a> - OpenAPI 3.1</li>
       <li><a href="https://x402.org">x402 protocol</a> · <a href="https://x402scan.com">x402scan</a></li>
     </ul>
   </section>

@@ -12,7 +12,7 @@ live (no fixture mode).
 
 ## Run the server
 
-It is a self-hosted Node server (Express, Node 18 or newer). Run it from a clone:
+It is a self-hosted Node server (Express, Node ^22.20.0 or >=24.5.0). Run it from a clone:
 
 ```bash
 git clone https://github.com/nirholas/x402-books && cd x402-books

@@ -4,39 +4,41 @@ Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and ot
 
 ## What this repository is
 
-Agents buy clean, chaptered full-text public-domain books - OpenLibrary search, Gutenberg delivery, in-response, paid in USDC on Base or Solana via x402
+x402-books is a TypeScript Express service that sells book search and public-domain book text behind a dual-rail x402 paywall (USDC on Base or Solana). Two routes are paid: `GET /search` ($0.001, OpenLibrary plus Gutendex availability) and `GET /read/:gutenbergId` ($0.01, cleaned and chaptered Project Gutenberg text). All upstreams are keyless and live; there is no fixture mode.
 
 - Homepage: https://nirholas.github.io/x402-books/
 - Source: https://github.com/nirholas/x402-books
-- Primary language: TypeScript
+- Language: TypeScript, Node `^22.20.0 || >=24.5.0`, port 4025
 - License: Apache License 2.0 (see the LICENSE file)
 
 ## Repository layout
 
-- `docs/`
-- `examples/`
-- `public/`
-- `src/`
-- `README.md`
-- `LICENSE`
-- `package.json`
+- `src/server.ts`: Express app, price table, input validation, routes
+- `src/payments.ts`: dual-rail x402 paywall (one facilitator for both rails; verifies and settles before the handler runs; Solana is mainnet unless `SOLANA_NETWORK=devnet`)
+- `src/service.ts`: OpenLibrary search, Gutendex lookup, Gutenberg text fetch, boilerplate stripping, chapter splitting
+- `src/schemas.ts`: route schemas copied into each 402
+- `public/`: landing page, `/.well-known/x402`, `favicon.svg`, `og.svg`; `docs/`: GitHub Pages site (legacy build from `main:/docs`)
+- `examples/`: agent client, curl and MCP walkthroughs; `plugins/`: Claude Code plugin and skill
+- `skill.md`, `openapi.json`, `llms.txt`, `llms-full.txt`: agent-facing docs, keep them in step with `src/`
 
 ## Setup
 
 ```bash
 npm install
+cp .env.example .env
 ```
 
 ## Commands
 
 | Task | Command |
 |---|---|
-| dev | `npm run dev` |
-| start | `npm start` |
-| build | `npm run build` |
+| dev server | `npm run dev` |
 | typecheck | `npm run typecheck` |
+| build | `npm run build` |
+| start built server | `npm start` |
+| example paid client | `PRIVATE_KEY=0x... npm run client` |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+There is no test suite and no lint script. Run `npm run typecheck` before finishing a change. Never return invented book data when an upstream fails: respond 502.
 
 ## Conventions
 
