@@ -64,7 +64,7 @@ body. Its `accepts` array has one entry per rail, with CAIP-2 network ids:
 ```
 
 **Protocol version.** v1 clients (`x402-fetch`, `x402-axios` 1.x) send an
-`PAYMENT-SIGNATURE` header; this server answers that with a 402 asking for
+`X-PAYMENT` header; this server answers that with a 402 asking for
 `PAYMENT-SIGNATURE`. Use a v2 client such as `@x402/fetch`.
 
 **Route schemas.** The `bazaar` extension says how to call the route and what

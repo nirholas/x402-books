@@ -13,7 +13,7 @@
       "email": "nichxbt@gmail.com",
       "url": "https://github.com/nirholas/x402-books"
     },
-    "x-guidance": "Agents buy clean, chaptered full-text public-domain books — OpenLibrary search, Gutenberg delivery, in-response. Every paid route answers an unpaid request with HTTP 402 and a list of accepted payments (USDC on Base or Solana — pick either), then returns the purchased artifact in the body of the same request once you retry with an PAYMENT-SIGNATURE header. Payment and delivery happen in one round trip; nothing is promised for later. GET /search ($0.001) returns editions with availability GET /read/:gutenbergId ($0.01) returns cleaned full text as chaptered markdown JSON"
+    "x-guidance": "Agents buy clean, chaptered full-text public-domain books — OpenLibrary search, Gutenberg delivery, in-response. Every paid route answers an unpaid request with HTTP 402 and a list of accepted payments (USDC on Base or Solana — pick either), then returns the purchased artifact in the body of the same request once you retry with a PAYMENT-SIGNATURE header. Payment and delivery happen in one round trip; nothing is promised for later. GET /search ($0.001) returns editions with availability GET /read/:gutenbergId ($0.01) returns cleaned full text as chaptered markdown JSON"
   },
   "servers": [
     {
