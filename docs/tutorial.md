@@ -51,8 +51,8 @@ npm run dev
 ```
 x402-books v0.1.0 listening on :4025
   payment rails:
-    EVM     base-sepolia  USDC → 0x40252CFDF8B20Ed757D61ff157719F33Ec332402
-    Solana  solana         USDC → WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW
+    EVM     eip155:84532                             USDC → 0x40252CFDF8B20Ed757D61ff157719F33Ec332402
+    Solana  solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1  USDC → WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW
   facilitator: https://x402.org/facilitator
   paid routes:
     GET /search                  $0.001
@@ -73,23 +73,26 @@ curl -s http://localhost:4025/health
 curl -s "http://localhost:4025/search?q=frankenstein&limit=2" | jq
 ```
 
-You get HTTP **402** and a challenge listing **both** rails:
+You get HTTP **402** and an x402 v2 challenge listing **both** rails (the same
+object is base64-encoded in the `PAYMENT-REQUIRED` header):
 
 ```json
 {
-  "x402Version": 1,
-  "error": "X-PAYMENT header is required",
+  "x402Version": 2,
+  "error": "PAYMENT-SIGNATURE header is required",
+  "resource": { "url": "http://localhost:4025/search", "mimeType": "application/json", "serviceName": "x402-books" },
   "accepts": [
-    { "scheme": "exact", "network": "base-sepolia", "maxAmountRequired": "1000",
+    { "scheme": "exact", "network": "eip155:84532", "amount": "1000",
       "payTo": "0x40252CFDF8B20Ed757D61ff157719F33Ec332402", "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e" },
-    { "scheme": "exact", "network": "solana", "maxAmountRequired": "1000",
-      "payTo": "WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW", "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }
-  ]
+    { "scheme": "exact", "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1", "amount": "1000",
+      "payTo": "WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW", "asset": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" }
+  ],
+  "extensions": { "bazaar": { "…": "how to call the route and what it returns" } }
 }
 ```
 
 That is the whole price negotiation: no key, no signup, no account. The price
-is `1000` USDC base units (6 decimals) = **$0.001**.
+is `1000` USDC atomic units (6 decimals) = **$0.001**.
 
 ## 5. Pay for real
 
@@ -104,11 +107,11 @@ PRIVATE_KEY=0xYourTestKey npm run client
 
 1. Calls the route unpaid and prints both rails from the 402.
 2. Signs an EIP-3009 USDC authorization for exactly $0.001.
-3. Retries with the `X-PAYMENT` header.
-4. Prints the artifact and decodes the `X-PAYMENT-RESPONSE` receipt.
+3. Retries with the `PAYMENT-SIGNATURE` header.
+4. Prints the artifact and decodes the `PAYMENT-RESPONSE` receipt.
 
-Prefer Solana? The bottom of that file shows the equivalent flow — the server
-needs no changes, since the same 402 already advertises the `solana` rail.
+Prefer Solana? The bottom of that file shows the equivalent flow: the server
+needs no changes, since the same 402 already advertises the Solana rail.
 
 ## 6. Read the artifact
 

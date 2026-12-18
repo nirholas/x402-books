@@ -7,17 +7,19 @@ All paid routes return the purchased artifact in the **200 response body**.
 
 ## Payment
 
-Every paid route answers an unpaid request with **402** and an `accepts` array
-holding both rails:
+Every paid route answers an unpaid request with **402** and the x402 v2
+`PaymentRequired` object (base64 in the `PAYMENT-REQUIRED` header, and as the
+JSON body). Its `accepts` array holds both rails:
 
 | Rail | Network | Asset | payTo |
 |------|---------|-------|-------|
-| EVM | `base-sepolia` (`base` on mainnet) | USDC | `0x40252CFDF8B20Ed757D61ff157719F33Ec332402` |
-| Solana | `solana` (`solana-devnet` on devnet) | USDC | `WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW` |
+| EVM | `eip155:84532` Base Sepolia (`eip155:8453` Base on mainnet) | USDC | `0x40252CFDF8B20Ed757D61ff157719F33Ec332402` |
+| Solana | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` Devnet (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` on mainnet) | USDC | `WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW` |
 
-Prices are quoted in USDC base units (6 decimals) as `maxAmountRequired`.
-On success the response carries `X-PAYMENT-RESPONSE`: base64 JSON with
-`{ success, rail, network, transaction, payer, amount, asset }`.
+Prices are quoted in USDC atomic units (6 decimals) as `amount`. Pay by
+retrying with the base64 `PaymentPayload` in `PAYMENT-SIGNATURE`. The payment is
+settled only when the route succeeds; the response then carries
+`PAYMENT-RESPONSE`: base64 JSON with `{ success, transaction, network, payer }`.
 
 ---
 
@@ -36,7 +38,7 @@ On success the response carries `X-PAYMENT-RESPONSE`: base64 JSON with
 ### Example request
 
 ```bash
-curl -s "http://localhost:4025/search?q=frankenstein&limit=2" -H "X-PAYMENT: <base64 payload>"
+curl -s "http://localhost:4025/search?q=frankenstein&limit=2" -H "PAYMENT-SIGNATURE: <base64 payload>"
 ```
 
 ### Response `200 application/json`
@@ -151,7 +153,7 @@ The field to look at is `gutenberg`. When `available` is `true`, `readPath` is a
 | 400 | `invalid_query` | `q` missing, empty, or longer than 200 characters. |
 | 400 | `invalid_author` | `author` longer than 120 characters. |
 | 400 | `invalid_limit` | `limit` outside 1…20. |
-| 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
+| 402 | — | No or invalid `PAYMENT-SIGNATURE`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
 ---
@@ -169,7 +171,7 @@ The field to look at is `gutenberg`. When `available` is `true`, `readPath` is a
 ### Example request
 
 ```bash
-curl -s "http://localhost:4025/read/84" -H "X-PAYMENT: <base64 payload>"
+curl -s "http://localhost:4025/read/84" -H "PAYMENT-SIGNATURE: <base64 payload>"
 ```
 
 ### Response `200 application/json`
@@ -229,7 +231,7 @@ This is the whole artifact, in the body. `chapters[].markdown` is the chapter te
 |------|---------|------|
 | 400 | `invalid_gutenberg_id` | `gutenbergId` is not a Project Gutenberg ebook number. |
 | 404 | `not_found` | Project Gutenberg has no plain-text edition for that ebook number. |
-| 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
+| 402 | — | No or invalid `PAYMENT-SIGNATURE`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
 

@@ -123,12 +123,12 @@ npm run dev</code></pre>
     <div class="rails">
       <div class="rail">
         <h3>USDC on Base</h3>
-        <div>network <code>base-sepolia</code> · <code>base</code> on mainnet</div>
+        <div>network <code>eip155:84532</code> (Base Sepolia) · <code>eip155:8453</code> on mainnet</div>
         <div class="addr">0x40252CFDF8B20Ed757D61ff157719F33Ec332402</div>
       </div>
       <div class="rail">
         <h3>USDC on Solana</h3>
-        <div>network <code>solana</code> · <code>solana-devnet</code> on devnet</div>
+        <div>network <code>solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1</code> (Devnet) · <code>solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp</code> on mainnet</div>
         <div class="addr">WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW</div>
       </div>
     </div>
@@ -170,10 +170,15 @@ npm run dev</code></pre>
 
   <section>
     <h2>Quickstart (agent side)</h2>
-    <pre><code>import { wrapFetchWithPayment, createSigner } from "x402-fetch";
+    <pre><code>import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { privateKeyToAccount } from "viem/accounts";
 
-const signer = await createSigner("base-sepolia", process.env.PRIVATE_KEY!);
-const payFetch = wrapFetchWithPayment(fetch, signer);
+const client = new x402Client().register(
+  "eip155:*",
+  new ExactEvmScheme(privateKeyToAccount(process.env.PRIVATE_KEY))
+);
+const payFetch = wrapFetchWithPayment(fetch, client);
 
 const res = await payFetch(
   "http://localhost:4025/search?q=frankenstein&amp;limit=2"

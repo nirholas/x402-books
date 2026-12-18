@@ -37,30 +37,30 @@ Chapters are found by standalone heading lines such as `Chapter 4`, `Letter 1`, 
 
 ## What the 402 asks for
 
-An unpaid request returns `402` with an `accepts` array for both rails: scheme `exact`, USDC with 6 decimals (so $0.001 is `1000` and $0.01 is `10000` base units), `maxTimeoutSeconds` 120.
+The service speaks x402 v2. An unpaid request returns `402` with the `PaymentRequired` object in the `PAYMENT-REQUIRED` header (base64) and as the JSON body. Its `accepts` array has both rails: scheme `exact`, USDC with 6 decimals (so $0.001 is `1000` and $0.01 is `10000` atomic units in `amount`), `maxTimeoutSeconds` 120, networks as CAIP-2 ids. The buyer retries with `PAYMENT-SIGNATURE` and gets the receipt in `PAYMENT-RESPONSE`.
 
 | Rail | Network | How to change |
 |---|---|---|
-| EVM | `base-sepolia` | `NETWORK=base` for Base mainnet |
-| Solana | **`solana` (mainnet) when `SOLANA_NETWORK` is unset or `mainnet-beta`, including with the shipped `.env.example`** | `SOLANA_NETWORK=devnet` for `solana-devnet` |
+| EVM | `eip155:84532` (Base Sepolia) | `NETWORK=base` (or `eip155:8453`) for Base mainnet |
+| Solana | follows the EVM side: `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` (Devnet) with Base Sepolia, `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` (mainnet) with Base | `SOLANA_NETWORK=devnet` or `mainnet-beta` (or a CAIP-2 id) |
 
-Both rails share one facilitator, `FACILITATOR_URL`, default `https://x402.org/facilitator`. That facilitator lists only test networks (checked 2026-12-10), so the default Solana mainnet entry cannot be verified by it. Use `SOLANA_NETWORK=devnet` with the default facilitator, or point `FACILITATOR_URL` at one that supports the networks you enable. The Solana fee payer defaults to the x402.org facilitator's sponsor (`SOLANA_FEE_PAYER` overrides it), so a payer needs USDC but no SOL.
+Both rails share one facilitator, `FACILITATOR_URL`. It defaults to `https://x402.org/facilitator` when both rails are testnets (it settles only Base Sepolia and Solana Devnet) and to `https://facilitator.payai.network` otherwise (free, no key, settles Base and Solana mainnet). At startup the server reads the facilitator's `/supported` list and leaves out any rail it cannot settle, with a log line. The Solana fee payer comes from that list too, so a payer needs USDC but no SOL.
 
 ## Configuration
 
 | Variable | Default | Effect |
 |---|---|---|
 | `PAY_TO_ADDRESS`, `SOLANA_PAY_TO_ADDRESS` | suite demo addresses | Where USDC goes. Set your own to receive it. |
-| `NETWORK`, `SOLANA_NETWORK` | `base-sepolia`, mainnet | See above |
-| `FACILITATOR_URL` | `https://x402.org/facilitator` | One facilitator for both rails |
-| `SOLANA_FEE_PAYER`, `SOLANA_RPC_URL` | facilitator sponsor, public mainnet RPC | Fee payer and RPC for the browser Solana checkout (`/api/x402-checkout`) |
+| `NETWORK`, `SOLANA_NETWORK` | `base-sepolia`, follows `NETWORK` | v1 names (`base`, `base-sepolia`, `devnet`, `mainnet-beta`) or CAIP-2 ids. See above |
+| `FACILITATOR_URL` | x402.org on testnets, PayAI on mainnet | One facilitator for both rails |
+| `SOLANA_RPC_URL` | public mainnet RPC | RPC for the browser Solana checkout (`/api/x402-checkout`) |
 | `OPENLIBRARY_BASE_URL`, `GUTENDEX_BASE_URL`, `GUTENBERG_BASE_URL` | the public hosts | Point an upstream at a mirror |
 | `BOOKS_USER_AGENT`, `BOOKS_TIMEOUT_MS` | `x402-books/0.1 (+repo URL)`, `30000` | Identify yourself to upstreams, bound each upstream request |
 | `PUBLIC_BASE_URL`, `PORT` | derived from the request, `4025` | Base URL in the 402 `resource` field, listen port |
 
 ## Known limitations
 
-- **Payment settles before the request is validated.** The paywall settles USDC and only then runs the handler (`src/payments.ts`, `facilitatorSettle` then `next()`). A `GET /search` with a missing `q`, an out-of-range `limit` or an over-long `author` is charged $0.001 and answered with a 400. A `GET /read/:id` for a non-numeric id (400), an ebook with no plain-text edition (404) or an upstream outage (502) is charged $0.01. There is no refund path. Search first, and read only ids that came back with `gutenberg.available: true`.
+- **You pay only for answers that succeed.** The paywall verifies the payment, runs the route, and settles only if the route answered below 400 (the x402 v2 default flow). A bad query (400), a missing book (404) or an upstream outage (502) is not charged. If settlement itself fails, you get a 402 instead of the book.
 - **Title matching is fuzzy.** `gutenberg.readPath` is matched by normalised title between OpenLibrary and Gutendex (exact, then prefix), so a match can point at a different edition or a similarly titled book.
 - **Chapter splitting is heuristic.** Books whose headings do not match the patterns above, or that use the same words inside the text on a line by themselves, split imperfectly.
 - **Public domain in the USA only.** The `rights` field of every book says so. Texts are fetched from Project Gutenberg on each request; nothing is cached.
@@ -81,10 +81,10 @@ No. OpenLibrary, Gutendex and Project Gutenberg are used without keys. If an ups
 Call `/search` and use `editions[].gutenberg.gutenbergId` or the ready-made `readPath`. You can also use any Project Gutenberg ebook number directly.
 
 ### Which payment networks work?
-USDC on Base (`base-sepolia` default, `base`) and USDC on Solana (`solana` or `solana-devnet`), chosen by the client from `accepts`. Check the facilitator note above before enabling Solana mainnet.
+USDC on Base (`eip155:84532` Base Sepolia by default, `eip155:8453` Base) and USDC on Solana (Devnet with Base Sepolia, mainnet with Base), chosen by the client from `accepts`. `GET /.well-known/x402` lists the rails the running server accepts.
 
 ### What happens if I pay for a book that does not exist?
-The payment settles first, then the server answers 404. Use `/search` to get valid ids.
+The server answers 404 and the payment is not settled, so you are not charged. Use `/search` to get valid ids.
 
 ### How does an AI agent use it?
 Read [skill.md](skill.md) or `GET /.well-known/x402`, then call the routes with an x402 client. [examples/agent-client.ts](examples/agent-client.ts) does a paid call and [examples/mcp-tool.md](examples/mcp-tool.md) wraps both routes as MCP tools.
